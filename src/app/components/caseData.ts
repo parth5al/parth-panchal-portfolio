@@ -1,8 +1,14 @@
+import { healthcareCase } from "./healthcareCase";
+
 export type Tag = { text: string; kind: "explored" | "shipped" };
 /** A string, or an array of strings rendered as separate paragraphs. */
 export type Text = string | string[];
 /** An image slot. Renders a labelled placeholder until `src` is provided. */
 export type Visual = { caption: string; src?: string };
+/** A phone screenshot, shown in a row with others. */
+export type Screen = { src: string; alt: string; caption?: string };
+/** A live prototype, served from public/ and embedded at the end of the case study. */
+export type Prototype = { src: string; title: string; poster: string; intro: string; tries: string[] };
 export type Option = { version: string; tag: Tag; body: Text; highlight?: boolean; visual?: Visual };
 export type JourneyGroup = {
   label: string;
@@ -12,6 +18,7 @@ export type JourneyGroup = {
   call?: string;
   outro?: Text;
   visual?: Visual;
+  screens?: Screen[];
   placeholder?: boolean;
 };
 
@@ -23,11 +30,13 @@ export type CaseData = {
   badge?: string;
   meta: { role: string; scope: string; team: string; focus: string };
   metaLabels?: { role: string; scope: string; team: string; focus: string };
+  heroScreens?: Screen[];
   context: Text;
   challenge?: { body: Text; glance: [string, string][]; bet?: string; betLabel?: string };
   journey: JourneyGroup[];
   highlights: string[];
   outcome: { stats: [string, string][]; reflection?: Text };
+  prototype?: Prototype;
   next?: { id: string; title: string; oneLiner: string };
 };
 
@@ -143,68 +152,10 @@ export const CASES: Record<string, CaseData> = {
       reflection:
         "Meeting users inside a tool they already knew — instead of sending them somewhere new — drove adoption fast. A disciplined chat-first MVP, shipped on time for the national conference, got it into hands quickly: thousands of clinicians in the first two weeks, with strongly positive feedback (57 likes to 10 dislikes). That validated the bet enough to now build toward the original voice vision.",
     },
-    next: { id: "mobile", title: "EHR MOBILE APP", oneLiner: "A legacy clinical app, rebuilt for how care actually moves." },
+    next: { id: "mobile", title: "HEALTHCARE MOBILE APP", oneLiner: "A 2008 clinical app, rebuilt for how care actually moves." },
   },
 
-  mobile: {
-    id: "mobile",
-    index: "04/08",
-    title: "EHR MOBILE APP",
-    oneLiner: "Rebuilding a legacy clinical mobile app around real workflows — and one consistent design system.",
-    meta: {
-      role: "Senior Designer — led 2 designers",
-      scope: "Legacy mobile app redesign",
-      team: "Design, Product, Engineering, BA",
-      focus: "Workflow UX, consistency, design system",
-    },
-    context:
-      "The EHR Mobile App is the EHR's mobile companion — built around 2011, when smartphones first reached the clinic, and barely updated since. It supports providers during active patient care: rounds between rooms, quick patient checks, urgent updates. Sessions are short. Clarity is everything. But the interface stayed frozen in time — legacy patterns, weak hierarchy, and Android and iOS experiences that don't even match each other.",
-    challenge: {
-      body: "Years of incremental, feature-led changes had left the app inconsistent and heavy. The clearest symptom: tapping an input field could do three entirely different things — a standard dropdown, a below-the-fold dropdown that forced scrolling, or a bottom sheet. Filters behaved differently on every screen. Navigation was confusing. Too many taps for the simplest actions. And the average user of this app is a 55-year-old clinician mid-visit, not a power user with patience for inconsistency.",
-      glance: [
-        ["WHO", "Providers and clinical staff using mobile in daily care; average user ~55"],
-        ["GOAL", "Access patient data on the go, complete common tasks in fewer steps, rely on mobile for real workflows"],
-        ["BLOCKER", "Confusing navigation, inconsistent flows, too many taps — mobile drifting out of sync with web"],
-        ["ROOT CAUSE", "Feature-first design; UX debt from incremental changes; legacy patterns never governed by a system"],
-      ],
-      bet: "If we could give one 55-year-old clinician a mobile app where every tap behaves the same way, they'd trust it enough to leave the desktop behind.",
-    },
-    journey: [
-      {
-        label: "01 — THREE BEHAVIORS BECAME ONE",
-        intro: "This wasn't a choice between two competing designs — it was a consolidation. The legacy app had accumulated three different input behaviors (dropdown, below-fold scroll, bottom sheet) and inconsistent filter implementations across screens. Instead of trying to \"fix\" each one individually, I standardized every option-picking interaction on the bottom sheet — the most natural mobile pattern — and applied the same discipline to filters on every screen.",
-        options: [
-          { version: "LEGACY · 3 BEHAVIORS", tag: explored("REPLACED"), body: "The inherited state: standard dropdowns, below-the-fold dropdowns that forced scrolling (bad on mobile), and bottom sheets — depending on which screen you were on. Filters varied per screen. No governing pattern, no hierarchy, and a 12px minimum font that was simply too small for the user base." },
-          { version: "ONE PATTERN · BOTTOM SHEETS", tag: shipped(), highlight: true, body: "Every option-picking input unified on bottom sheets. Every filter standardized. The minimum font raised across every screen. Real typographic hierarchy established. All of it governed by a newly created design system — one system for web and mobile. Validated whole screens with users, who called it 'intuitive, and lighter on the eyes.'" },
-        ],
-        call: "I chose one pattern everywhere over per-case optimization. A dropdown is occasionally quicker for two options, but predictability is what a 55-year-old clinician on a phone actually needs. Consistency won.",
-      },
-      {
-        label: "02 — THE AI PIPELINE",
-        options: [
-          { version: "THE INITIATIVE · FIGMA → REPLIT", tag: shipped("BUILT & LIVE"), highlight: true, body: "Midway through the redesign, an AI wave swept the company — and we had management's buy-in to use Replit AI for mobile designs. Rather than wait for a playbook, I built one: migrated our designs from Figma to Replit over MCP, defined the whole process, and installed reusable skills. I coached the junior designers through the learning curve. Today every single design change ships governed by a single prompt." },
-        ],
-        call: "I took the initiative to create a repeatable process rather than waiting for one — accepting a learning curve for the team in exchange for a pipeline that now makes every design change a one-prompt operation.",
-      },
-    ],
-    highlights: [
-      "BOTTOM SHEET PATTERN — ONE BEHAVIOR, EVERY INPUT",
-      "TYPOGRAPHY HIERARCHY — RAISED MINIMUM, REAL ORDER",
-      "ANDROID = IOS — ONE SYSTEM ACROSS PLATFORMS",
-      "THE FIGMA→REPLIT PIPELINE",
-    ],
-    outcome: {
-      stats: [
-        ["3 → 1", "Input behaviors, unified on bottom sheets"],
-        ["12PX ↑", "Minimum font raised for a 55+ user base"],
-        ["1 SYSTEM", "Design system governing web and mobile"],
-        ["1 PROMPT", "Ships every design change via Figma → Replit"],
-      ],
-      reflection:
-        "On a legacy product, consistency is a feature. Collapsing three input behaviors into one bottom-sheet pattern — and designing for our real user, a 55-year-old clinician — did more for trust than any single screen. Users called the result intuitive and lighter on the eyes; the design system and the Figma→Replit pipeline are what make it stay consistent.",
-    },
-    next: { id: "wound", title: "WOUND CARE", oneLiner: "Wound documentation finally got a home." },
-  },
+  mobile: healthcareCase,
 
   wound: {
     id: "wound",

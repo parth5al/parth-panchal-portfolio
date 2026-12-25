@@ -25,7 +25,7 @@ export const BLOCKS: Block[] = [
   // ── EHR products ──
   { id: "sunoh", kind: "ehr", eyebrow: "EHR", title: "AI SCRIBE APP", desc: "The AI scribe that turns a patient conversation into a ready-to-sign note.", chip: "40% LESS DOCUMENTATION TIME" },
   { id: "smart", kind: "ehr", eyebrow: "EHR", title: "SMART UNIVERSITY", desc: "A giant learning library you can simply ask.", chip: "4,891 USERS IN 2 WEEKS" },
-  { id: "mobile", kind: "ehr", eyebrow: "EHR", title: "EHR MOBILE APP", desc: "A legacy clinical app, rebuilt for how care actually moves.", chip: "3 PATTERNS → 1" },
+  { id: "mobile", kind: "ehr", eyebrow: "EHR", title: "HEALTHCARE MOBILE APP", desc: "A 2008 clinical app, rebuilt for how care actually moves. Try the live prototype.", chip: "8% → 65% ROLLOUT IN 5 MONTHS" },
   { id: "wound", kind: "ehr", eyebrow: "EHR", title: "WOUND CARE", desc: "Wound documentation finally got a home — desktop to point-of-care.", chip: "12 STEPS → 1 MODULE" },
   // ── Independent work (distinct) ──
   { id: "satya", kind: "solo", eyebrow: "INDEPENDENT", title: "SATYANETRA", desc: "An intelligence platform for verifying what's real.", chip: "ENTIRE MVP, END TO END", cover: img7 },

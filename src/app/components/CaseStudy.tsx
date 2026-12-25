@@ -4,6 +4,8 @@ import { CASES, type CaseData, type Option, type JourneyGroup, type Text, type V
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { BLOCKS } from "./Work";
 import { ProjectBlock, hasProjectBlock } from "./ProjectBlock";
+import { PhoneRow } from "./PhoneRow";
+import { PrototypeEmbed } from "./PrototypeEmbed";
 
 const MONO = "'JetBrains Mono', monospace";
 const BODY = "Inter, sans-serif";
@@ -14,7 +16,11 @@ const CHAPTERS = [
   { id: "journey", label: "JOURNEY" },
   { id: "highlights", label: "HIGHLIGHTS" },
   { id: "outcome", label: "OUTCOME" },
+  { id: "prototype", label: "PROTOTYPE" },
 ];
+
+/** A case with a live prototype ends on it, in place of the highlights / deck block. */
+const chaptersFor = (data: CaseData) => CHAPTERS.filter((c) => c.id !== (data.prototype ? "highlights" : "prototype"));
 
 /* Decode-from-scramble pixel sub-header, fires once on scroll-into-view */
 function ScrambleHeader({ text, color = "#f4f2f0" }: { text: string; color?: string }) {
@@ -168,6 +174,7 @@ function JourneyBlock({ g }: { g: JourneyGroup }) {
       ) : (
         <Prose text={g.note} />
       )}
+      {g.screens && <PhoneRow screens={g.screens} />}
       <Prose text={g.outro} italic />
       {g.call && <TheCall>{g.call}</TheCall>}
     </div>
@@ -203,7 +210,7 @@ export function CaseStudy({ id, onOpen, onClose }: { id: string; onOpen: (id: st
       (entries) => entries.forEach((e) => e.isIntersecting && setChapter(e.target.id)),
       { root, rootMargin: "-45% 0px -50% 0px", threshold: 0 },
     );
-    CHAPTERS.forEach((c) => {
+    chaptersFor(data).forEach((c) => {
       const el = document.getElementById(c.id);
       if (el) obs.observe(el);
     });
@@ -254,7 +261,7 @@ export function CaseStudy({ id, onOpen, onClose }: { id: string; onOpen: (id: st
       {/* Chapter nav */}
       <div className="sticky top-[60px] z-10 bg-[#0a0a0b]/95 backdrop-blur border-b border-[rgba(244,242,240,0.08)] px-[16px] sm:px-[24px] py-[12px] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="flex items-center gap-[8px] max-w-[1200px] mx-auto whitespace-nowrap">
-          {CHAPTERS.map((c, i) => {
+          {chaptersFor(data).map((c, i) => {
             const isEHR = BLOCKS.find((b) => b.id === id)?.kind === "ehr";
             const label = c.id === "highlights" && isEHR ? "FIGMA DECK" : c.label;
             return (
@@ -292,6 +299,7 @@ export function CaseStudy({ id, onOpen, onClose }: { id: string; onOpen: (id: st
           />
           <p className="text-[#f4f2f0] max-w-[760px]" style={{ fontFamily: BODY, fontSize: "clamp(18px,2vw,24px)", lineHeight: 1.5 }}>{data.oneLiner}</p>
           {(() => {
+            if (data.heroScreens) return <PhoneRow screens={data.heroScreens} hero />;
             const block = BLOCKS.find((b) => b.id === id);
             return block ? (
               <div className="w-full aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] rounded-[22px] overflow-hidden relative border border-[rgba(244,242,240,0.08)]">
@@ -361,7 +369,7 @@ export function CaseStudy({ id, onOpen, onClose }: { id: string; onOpen: (id: st
         </Section>
 
         {/* HIGHLIGHTS */}
-        {(() => {
+        {!data.prototype && (() => {
           const isEHR = BLOCKS.find((b) => b.id === id)?.kind === "ehr";
           if (isEHR) {
             return (
@@ -395,7 +403,7 @@ export function CaseStudy({ id, onOpen, onClose }: { id: string; onOpen: (id: st
         })()}
 
         {/* OUTCOME */}
-        <Section id="outcome" num="05" title="OUTCOME">
+        <Section id="outcome" num={data.prototype ? "04" : "05"} title="OUTCOME">
           <dl className="m-0 flex flex-col">
             {data.outcome.stats.map(([n, c]) => (
               <div key={c} className={`grid grid-cols-1 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)] gap-x-[32px] gap-y-[8px] py-[20px] border-t border-[rgba(237,28,36,0.4)] last:border-b items-baseline`}>
@@ -406,6 +414,14 @@ export function CaseStudy({ id, onOpen, onClose }: { id: string; onOpen: (id: st
           </dl>
           <Prose text={data.outcome.reflection} />
         </Section>
+
+        {/* PROTOTYPE */}
+        {data.prototype && (
+          <Section id="prototype" num="05" title="TRY IT" accent="#ed1c24">
+            <Prose text={data.prototype.intro} />
+            <PrototypeEmbed key={id} prototype={data.prototype} />
+          </Section>
+        )}
 
         {/* NEXT */}
         {(() => {
